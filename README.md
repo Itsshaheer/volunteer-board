@@ -1,9 +1,17 @@
-# Design Decisions
+# Community Shift Board
 
-## What I chose to build
-- **Single HTML file with `localStorage`:** Nonprofits and volunteer teams rarely have budget or IT staff to maintain servers. A single file runs anywhere, costs $0, and requires zero logins.
-- **Human-in-the-loop AI brief:** Instead of wiring up a paid API key that exposes private volunteer names, the tool generates a clean prompt coordinators can review and paste into Claude when they want help drafting messages.
+A lightweight, single-file volunteer planner built for mosques, food banks, and community events. Requires no logins, no database, and $0 in hosting costs—all data stays right in the user's browser.
 
-## What I chose NOT to build
-- **User accounts / cloud database:** Added complexity without real value for a single-event coordinator who already shares updates in WhatsApp or email.
-- **Automated SMS/email blasts:** Higher risk of mistakes and spam; keeping a human in the loop is safer for community groups.
+## What It Does
+- **Track shifts easily:** Add roles, time slots, and volunteer names, with open shifts flagged automatically.
+- **Zero setup:** Open `volunteer.html` in any browser (or use the live link) and start planning immediately.
+- **Human-in-the-loop AI handoff:** Generates a clean, plain-language event summary and an optional prompt you can paste into Claude to draft reminder messages for WhatsApp or email.
+
+## How to Use
+1. Open **`volunteer.html`** in your browser.
+2. Add your event shifts (leave the Volunteer field blank for open spots).
+3. Click **Generate Handoff Brief** to create a ready-to-share summary and Claude prompt.
+4. Click **Copy Brief** to paste it into WhatsApp, email, or Claude.
+
+## Why It's Built This Way
+See [DECISIONS.md](./DECISIONS.md) for the short write-up on what I chose to build—and what I intentionally left out.
