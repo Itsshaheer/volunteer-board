@@ -5,7 +5,7 @@ A lightweight, single-file volunteer planner built for organizations Requires no
 ## What It Does
 - **Track shifts easily:** Add roles, time slots, and volunteer names, with open shifts flagged automatically.
 - **Zero setup:** Open `volunteer.html` in any browser (or use the live link) and start planning immediately.
-- **Human-in-the-loop AI handoff:** Generates a clean, plain-language event summary and an optional prompt you can paste into Claude to draft reminder messages for WhatsApp or email.
+- **Human-in-the-loop AI handoff:** Generates a clean, plain-language event summary and an optional prompt you can paste into any AI to draft reminder messages for WhatsApp or email.
 
 ## How to Use
 1. Open **`volunteer.html`** in your browser.
