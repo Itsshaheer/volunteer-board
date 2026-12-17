@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Community Shift Board</title>
+  <style>
+    :root { --bg: #f6f7f5; --card: #fff; --ink: #1d2420; --muted: #5f6c64; --accent: #1f6f50; --line: #dde3de; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 24px; max-width: 820px; margin-inline: auto; }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    p.sub { margin: 0 0 20px; color: var(--muted); font-size: 0.95rem; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; }
+    input, select, button, textarea { padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; font-size: 0.92rem; }
+    button { background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+    .badge { font-size: 0.78rem; padding: 2px 8px; border-radius: 99px; background: #e8f3ee; color: var(--accent); font-weight: 600; }
+    .warn { background: #fdf2e6; color: #9c5200; }
+    .row-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    textarea { width: 100%; min-height: 150px; margin-top: 10px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+    @media (max-width: 640px) { form { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Community Shift Board</h1>
+  <p class="sub">Lightweight, no-login volunteer planner. Data stays in your browser—zero hosting costs or accounts needed.</p>
+
+  <div class="card">
+    <form id="shiftForm">
+      <input id="role" placeholder="Role (e.g., Food Prep)" required />
+      <input id="time" placeholder="Time (e.g., 5:00–6:30 PM)" required />
+      <input id="person" placeholder="Volunteer (leave blank if open)" />
+      <button type="submit">Add Shift</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>Current Shifts</strong>
+      <span id="summary" class="badge">0 shifts</span>
+    </div>
+    <table>
+      <thead><tr><th>Role</th><th>Time</th><th>Volunteer</th><th>Status</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="row-actions">
+      <button type="button" id="exportBtn">Generate Handoff Brief (for WhatsApp / Claude)</button>
+      <button type="button" class="ghost" id="copyBtn">Copy Brief</button>
+      <button type="button" class="ghost" id="resetBtn">Load Sample Event</button>
+    </div>
+    <textarea id="brief" placeholder="Click 'Generate Handoff Brief' to create a plain-language summary and Claude prompt..." readonly></textarea>
+  </div>
+
+  <script>
+    const KEY = "community_shifts_v1";
+    const sample = [
+      { role: "Setup & Chairs", time: "4:00–5:00 PM", person: "Amina" },
+      { role: "Food Distribution", time: "5:00–6:30 PM", person: "" },
+      { role: "Parking & Welcome", time: "5:00–6:30 PM", person: "Bilal" },
+      { role: "Cleanup", time: "7:00–7:45 PM", person: "" }
+    ];
+
+    let shifts = JSON.parse(localStorage.getItem(KEY) || "null") || sample;
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(shifts));
+
+    function render() {
+      const tbody = document.getElementById("rows");
+      tbody.innerHTML = "";
+      let openCount = 0;
+
+      shifts.forEach((s, i) => {
+        const isOpen = !s.person.trim();
+        if (isOpen) openCount++;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${s.role}</td>
+          <td>${s.time}</td>
+          <td>${isOpen ? "—" : s.person}</td>
+          <td><span class="badge ${isOpen ? "warn" : ""}">${isOpen ? "Needs Volunteer" : "Covered"}</span></td>
+          <td><button class="ghost" style="padding:3px 8px;font-size:0.8rem;" data-i="${i}">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("summary").textContent = `${shifts.length} shifts • ${openCount} open`;
+      tbody.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => { shifts.splice(+btn.dataset.i, 1); save(); render(); };
+      });
+    }
+
+    document.getElementById("shiftForm").onsubmit = (e) => {
+      e.preventDefault();
+      shifts.push({
+        role: document.getElementById("role").value.trim(),
+        time: document.getElementById("time").value.trim(),
+        person: document.getElementById("person").value.trim()
+      });
+      e.target.reset();
+      save(); render();
+    };
+
+    document.getElementById("exportBtn").onclick = () => {
+      const open = shifts.filter(s => !s.person.trim());
+      const covered = shifts.filter(s => s.person.trim());
+      const lines = [
+        "EVENT SHIFT HANDOFF",
+        `Covered (${covered.length}):`,
+        ...covered.map(s => `- ${s.role} (${s.time}): ${s.person}`),
+        "",
+        `Open Shifts Needing Volunteers (${open.length}):`,
+        ...(open.length ? open.map(s => `- ${s.role} (${s.time})`) : ["- None!"]),
+        "",
+        "---",
+        "Optional Claude prompt:",
+        "Turn the list above into a short, friendly WhatsApp message asking for volunteers to fill the open shifts, plus a 3-line checklist for the event coordinator."
+      ];
+      document.getElementById("brief").value = lines.join("\n");
+    };
+
+    document.getElementById("copyBtn").onclick = () => {
+      const el = document.getElementById("brief");
+      if (!el.value) return;
+      navigator.clipboard.writeText(el.value);
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      shifts = [...sample]; save(); render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
