@@ -1,4 +1,5 @@
 # Community Shift Board
+https://volunteer-board-eight.vercel.app/
 
 A lightweight, single-file volunteer planner built for organizations Requires no logins, no database, and $0 in hosting costs—all data stays right in the user's browser.
 
