@@ -1,6 +1,6 @@
 # Community Shift Board
 
-A lightweight, single-file volunteer planner built for mosques, food banks, and community events. Requires no logins, no database, and $0 in hosting costs—all data stays right in the user's browser.
+A lightweight, single-file volunteer planner built for organizations Requires no logins, no database, and $0 in hosting costs—all data stays right in the user's browser.
 
 ## What It Does
 - **Track shifts easily:** Add roles, time slots, and volunteer names, with open shifts flagged automatically.
