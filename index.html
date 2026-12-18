@@ -12,7 +12,7 @@
     p.sub { margin: 0 0 20px; color: var(--muted); font-size: 0.95rem; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
     form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; }
-    input, select, button, textarea { padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; font-size: 0.92rem; }
+    input, button, textarea { padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; font-size: 0.92rem; }
     button { background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: 600; }
     button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.92rem; }
@@ -20,7 +20,7 @@
     .badge { font-size: 0.78rem; padding: 2px 8px; border-radius: 99px; background: #e8f3ee; color: var(--accent); font-weight: 600; }
     .warn { background: #fdf2e6; color: #9c5200; }
     .row-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    textarea { width: 100%; min-height: 150px; margin-top: 10px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+    textarea { width: 100%; min-height: 160px; margin-top: 10px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
     @media (max-width: 640px) { form { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -49,9 +49,10 @@
     <div class="row-actions">
       <button type="button" id="exportBtn">Generate Handoff Brief (for WhatsApp / Claude)</button>
       <button type="button" class="ghost" id="copyBtn">Copy Brief</button>
+      <button type="button" class="ghost" id="clearBriefBtn">Clear Box</button>
       <button type="button" class="ghost" id="resetBtn">Load Sample Event</button>
     </div>
-    <textarea id="brief" placeholder="Click 'Generate Handoff Brief' to create a plain-language summary and Claude prompt..." readonly></textarea>
+    <textarea id="brief" placeholder="Click 'Generate Handoff Brief' to create a plain-language summary and Claude prompt..."></textarea>
   </div>
 
   <script>
@@ -81,7 +82,7 @@
           <td>${s.time}</td>
           <td>${isOpen ? "—" : s.person}</td>
           <td><span class="badge ${isOpen ? "warn" : ""}">${isOpen ? "Needs Volunteer" : "Covered"}</span></td>
-          <td><button class="ghost" style="padding:3px 8px;font-size:0.8rem;" data-i="${i}">Remove</button></td>
+          <td><button type="button" class="ghost" style="padding:3px 8px;font-size:0.8rem;" data-i="${i}">Remove</button></td>
         `;
         tbody.appendChild(tr);
       });
@@ -109,7 +110,7 @@
       const lines = [
         "EVENT SHIFT HANDOFF",
         `Covered (${covered.length}):`,
-        ...covered.map(s => `- ${s.role} (${s.time}): ${s.person}`),
+        ...(covered.length ? covered.map(s => `- ${s.role} (${s.time}): ${s.person}`) : ["- None yet"]),
         "",
         `Open Shifts Needing Volunteers (${open.length}):`,
         ...(open.length ? open.map(s => `- ${s.role} (${s.time})`) : ["- None!"]),
@@ -118,19 +119,37 @@
         "Optional Claude prompt:",
         "Turn the list above into a short, friendly WhatsApp message asking for volunteers to fill the open shifts, plus a 3-line checklist for the event coordinator."
       ];
-      document.getElementById("brief").value = lines.join("\n");
+      const box = document.getElementById("brief");
+      box.value = lines.join("\n");
+      box.focus();
     };
 
-    document.getElementById("copyBtn").onclick = () => {
+    document.getElementById("copyBtn").onclick = async () => {
       const el = document.getElementById("brief");
+      const btn = document.getElementById("copyBtn");
       if (!el.value) return;
-      navigator.clipboard.writeText(el.value);
+      try {
+        await navigator.clipboard.writeText(el.value);
+      } catch {
+        el.select();
+        document.execCommand("copy");
+      }
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy Brief", 1500);
+    };
+
+    document.getElementById("clearBriefBtn").onclick = () => {
+      document.getElementById("brief").value = "";
     };
 
     document.getElementById("resetBtn").onclick = () => {
       shifts = [...sample]; save(); render();
     };
 
+    render();
+  </script>
+</body>
+</html>
     render();
   </script>
 </body>
